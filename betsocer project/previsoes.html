@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>BETSCORE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BetScore: previsões de jogos com odds via API-Football e gerador de bilhetes com cálculo automático do retorno.">
+<title>BetScore — Previsões dos Jogos</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box} body{background:#0f172a;color:white;font-family:Arial,sans-serif}
 header{background:#111a33;padding:22px 0 12px 0;text-align:center}
@@ -37,35 +40,42 @@ header{background:#111a33;padding:22px 0 12px 0;text-align:center}
 .input-valor{width:100%;background:#0f172a;border:1px solid #334155;color:white;padding:8px;border-radius:8px;margin:8px 0;font-size:13px}
 .btn-gerar{width:100%;background:#22c55e;color:white;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:6px}
 .btn-limpar{width:100%;background:transparent;border:1px solid #334155;color:#94a3b8;padding:7px;border-radius:8px;font-size:11px;cursor:pointer;margin-top:6px}
+/* Foco visível para navegação por teclado */
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
+
 </style>
 </head>
 <body>
 <header><div class="logo">BETSCORE</div></header>
-<div class="menu">
+<!-- Navegação principal entre as páginas do BetScore -->
+<nav class="menu" aria-label="Navegação principal">
 <a href="main.html">Notícias do Dia</a>
-<a href="jogos.html">Jogos em Destaques</a>
-<a href="previsoes.html" class="ativo">Previsões dos Jogos</a>
-</div>
+<a href="jogos.html">Jogos em Destaque</a>
+<a href="previsoes.html" class="ativo" aria-current="page">Previsões dos Jogos</a>
+</nav>
 
-<div class="container">
+<main class="container">
 <h1 class="titulo">PREVISÕES DOS JOGOS</h1>
 <p class="sub" id="sub">Buscando odds reais da Betano...</p>
-<div class="lista-jogos" id="lista"><p style="color:#64748b;text-align:center;padding:20px">Carregando jogos com API-Football...</p></div>
-<div class="bilhete">
+<section class="lista-jogos" id="lista" aria-label="Jogos com odds disponíveis"><p style="color:#64748b;text-align:center;padding:20px">Carregando jogos com API-Football...</p></section>
+<aside class="bilhete" aria-label="Meu bilhete">
 <h3>🎟️ Meu Bilhete <span id="qtd">0</span></h3>
 <div id="itens"><div class="bilhete-vazio">Nenhuma seleção ainda<br>Clique nas odds ao lado</div></div>
 <div class="total" id="total" style="display:none">
 <div><span>Odd Total:</span><b id="oddTotal">1.00</b></div>
-<input type="number" id="valor" class="input-valor" placeholder="Valor R$ 10" value="10" oninput="calcular()">
+<label for="valor" style="display:block;margin-top:8px">Valor da aposta (R$)</label>
+<input type="number" id="valor" class="input-valor" placeholder="Valor R$ 10" value="10" min="0" step="0.01" inputmode="decimal" oninput="calcular()">
 <div><span>Retorno:</span><b id="retorno" style="color:#22c55e">R$ 0,00</b></div>
-<button class="btn-gerar" onclick="copiarBilhete()">COPIAR BILHETE</button>
-<button class="btn-limpar" onclick="limpar()">Limpar tudo</button>
+<button type="button" class="btn-gerar" onclick="copiarBilhete()">COPIAR BILHETE</button>
+<button type="button" class="btn-limpar" onclick="limpar()">Limpar tudo</button>
 </div>
-</div>
-</div>
+</aside>
+</main>
 
 <script>
-const API_KEY = "SUA_CHAVE_AQUI"; // TROCA AQUI
+// Substitua o placeholder abaixo pela sua chave da API-Football para uso local.
+// Nunca commite uma chave real no repositório.
+const API_KEY = "SUA_CHAVE_AQUI";
 let bilhete = [];
 
 async function buscarFixtures() {
@@ -113,12 +123,12 @@ async function carregar() {
       lista.innerHTML += `
       <div class="card-jogo">
         <div class="liga"><span>BRA - ${dataJogo}</span><span>${f.fixture.status.short}</span></div>
-        <div class="times"><div class="time"><img src="${f.teams.home.logo}"><span>${f.teams.home.name}</span></div><span class="vs">VS</span><div class="time"><span>${f.teams.away.name}</span><img src="${f.teams.away.logo}"></div></div>
+        <div class="times"><div class="time"><img src="${f.teams.home.logo}" alt="Escudo do ${f.teams.home.name}" loading="lazy"><span>${f.teams.home.name}</span></div><span class="vs">VS</span><div class="time"><span>${f.teams.away.name}</span><img src="${f.teams.away.logo}" alt="Escudo do ${f.teams.away.name}" loading="lazy"></div></div>
         <div class="odds">
-          <button class="odd-btn" id="btn-${f.fixture.id}-casa" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name}','Casa',${oddCasa})">1 <small>${oddCasa}</small></button>
-          <button class="odd-btn" id="btn-${f.fixture.id}-emp" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name} x ${f.teams.away.name}','Empate',${oddEmp})">X <small>${oddEmp}</small></button>
-          <button class="odd-btn" id="btn-${f.fixture.id}-fora" onclick="addBilhete(${f.fixture.id},'${f.teams.away.name}','Fora',${oddFora})">2 <small>${oddFora}</small></button>
-          <button class="odd-btn" id="btn-${f.fixture.id}-over" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name} x ${f.teams.away.name}','+2.5 Gols',1.85)">+2.5<small>1.85</small></button>
+          <button type="button" class="odd-btn" id="btn-${f.fixture.id}-casa" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name}','Casa',${oddCasa})">1 <small>${oddCasa}</small></button>
+          <button type="button" class="odd-btn" id="btn-${f.fixture.id}-emp" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name} x ${f.teams.away.name}','Empate',${oddEmp})">X <small>${oddEmp}</small></button>
+          <button type="button" class="odd-btn" id="btn-${f.fixture.id}-fora" onclick="addBilhete(${f.fixture.id},'${f.teams.away.name}','Fora',${oddFora})">2 <small>${oddFora}</small></button>
+          <button type="button" class="odd-btn" id="btn-${f.fixture.id}-over" onclick="addBilhete(${f.fixture.id},'${f.teams.home.name} x ${f.teams.away.name}','+2.5 Gols',1.85)">+2.5<small>1.85</small></button>
         </div>
       </div>`;
     }
@@ -128,7 +138,7 @@ async function carregar() {
     const jogosDemo = [{home:{name:"Flamengo",logo:"https://media.api-sports.io/football/teams/127.png"},away:{name:"Palmeiras",logo:"https://media.api-sports.io/football/teams/121.png"},id:1},{home:{name:"Corinthians",logo:"https://media.api-sports.io/football/teams/131.png"},away:{name:"São Paulo",logo:"https://media.api-sports.io/football/teams/126.png"},id:2}];
     lista.innerHTML = "";
     jogosDemo.forEach(j=>{
-      lista.innerHTML += `<div class="card-jogo"><div class="liga"><span>BRA - DEMO</span><span>NS</span></div><div class="times"><div class="time"><img src="${j.home.logo}"><span>${j.home.name}</span></div><span class="vs">VS</span><div class="time"><span>${j.away.name}</span><img src="${j.away.logo}"></div></div><div class="odds"><button class="odd-btn" id="btn-${j.id}-casa" onclick="addBilhete(${j.id},'${j.home.name}','Casa',1.85)">1 <small>1.85</small></button><button class="odd-btn" id="btn-${j.id}-emp" onclick="addBilhete(${j.id},'${j.home.name} x ${j.away.name}','Empate',3.30)">X <small>3.30</small></button><button class="odd-btn" id="btn-${j.id}-fora" onclick="addBilhete(${j.id},'${j.away.name}','Fora',4.10)">2 <small>4.10</small></button><button class="odd-btn" id="btn-${j.id}-over" onclick="addBilhete(${j.id},'${j.home.name} x ${j.away.name}','+2.5 Gols',1.90)">+2.5<small>1.90</small></button></div></div>`;
+      lista.innerHTML += `<div class="card-jogo"><div class="liga"><span>BRA - DEMO</span><span>NS</span></div><div class="times"><div class="time"><img src="${j.home.logo}" alt="Escudo do ${j.home.name}" loading="lazy"><span>${j.home.name}</span></div><span class="vs">VS</span><div class="time"><span>${j.away.name}</span><img src="${j.away.logo}" alt="Escudo do ${j.away.name}" loading="lazy"></div></div><div class="odds"><button type="button" class="odd-btn" id="btn-${j.id}-casa" onclick="addBilhete(${j.id},'${j.home.name}','Casa',1.85)">1 <small>1.85</small></button><button type="button" class="odd-btn" id="btn-${j.id}-emp" onclick="addBilhete(${j.id},'${j.home.name} x ${j.away.name}','Empate',3.30)">X <small>3.30</small></button><button type="button" class="odd-btn" id="btn-${j.id}-fora" onclick="addBilhete(${j.id},'${j.away.name}','Fora',4.10)">2 <small>4.10</small></button><button type="button" class="odd-btn" id="btn-${j.id}-over" onclick="addBilhete(${j.id},'${j.home.name} x ${j.away.name}','+2.5 Gols',1.90)">+2.5<small>1.90</small></button></div></div>`;
     });
   }
 }
@@ -148,7 +158,7 @@ function render(){
   qtd.innerText=bilhete.length;
   if(bilhete.length===0){ div.innerHTML='<div class="bilhete-vazio">Nenhuma seleção ainda<br>Clique nas odds ao lado</div>'; tot.style.display='none'; return; }
   tot.style.display='block'; div.innerHTML=''; let oddTotal=1;
-  bilhete.forEach((b,i)=>{ oddTotal*=parseFloat(b.odd); div.innerHTML+=`<div class="item-bilhete"><div><div style="font-weight:700">${b.jogo}</div><div>${b.escolha} @ <b>${b.odd}</b></div></div><span onclick="remover(${i})" style="cursor:pointer;color:#ef4444">✕</span></div>`; });
+  bilhete.forEach((b,i)=>{ oddTotal*=parseFloat(b.odd); div.innerHTML+=`<div class="item-bilhete"><div><div style="font-weight:700">${b.jogo}</div><div>${b.escolha} @ <b>${b.odd}</b></div></div><button type="button" onclick="remover(${i})" aria-label="Remover seleção do bilhete" style="background:transparent;border:none;cursor:pointer;color:#ef4444">✕</button></div>`; });
   document.getElementById("oddTotal").innerText=oddTotal.toFixed(2); calcular();
 }
 function calcular(){ const v=parseFloat(document.getElementById("valor").value)||0; const o=parseFloat(document.getElementById("oddTotal").innerText)||0; document.getElementById("retorno").innerText=`R$ ${(v*o).toFixed(2)}`; }

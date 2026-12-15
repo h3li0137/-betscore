@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>BETSCORE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BetScore: próximos jogos de futebol em destaque nas principais ligas, com placar e horário.">
+<title>BetScore — Jogos em Destaque</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box} body{background:#0f172a;color:white;font-family:Arial,sans-serif}
 header{background:#111a33;padding:22px 0 12px 0;text-align:center}
@@ -22,20 +25,25 @@ header{background:#111a33;padding:22px 0 12px 0;text-align:center}
 .time img{width:28px;height:28px;background:white;border-radius:50%;padding:2px;object-fit:contain}
 .placar{font-weight:800;font-size:16px}.vs{color:#475569;font-size:11px}
 .rodape{margin-top:8px;font-size:10px;color:#475569}
+/* Foco visível para navegação por teclado */
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
+
 </style></head>
 <body>
 <header><div class="logo">BETSCORE</div></header>
-<div class="menu">
+<!-- Navegação principal entre as páginas do BetScore -->
+<nav class="menu" aria-label="Navegação principal">
 <a href="main.html">Notícias do Dia</a>
-<a href="jogos.html" class="ativo">Jogos em Destaques</a>
+<a href="jogos.html" class="ativo" aria-current="page">Jogos em Destaque</a>
 <a href="previsoes.html">Previsões dos Jogos</a>
-</div>
-<div class="container">
-<h1 class="titulo">JOGOS EM DESTAQUES</h1>
+</nav>
+<main class="container">
+<h1 class="titulo">JOGOS EM DESTAQUE</h1>
 <p class="sub" id="sub">Buscando próximos jogos...</p>
 <div class="grid" id="lista"></div>
-</div>
+</main>
 <script>
+// Lista os próximos jogos (Brasileirão, Premier League e La Liga) via API pública da ESPN.
 async function carregar(){
 const lista=document.getElementById("lista"), sub=document.getElementById("sub");
 let jogos=[],dia=0;
@@ -50,11 +58,11 @@ for(let i=0;i<7;i++){
 }
 if(jogos.length==0){
  sub.innerText="Sem jogos futuros hoje, mostrando resultados dos últimos jogos";
- const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard");const j=await r.json();jogos=j.events||[];jogos.forEach(e=>e.liga="BRA");
+ try{const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard");const j=await r.json();jogos=j.events||[];jogos.forEach(e=>e.liga="BRA");}catch(e){sub.innerText="Não foi possível carregar os jogos. Verifique sua conexão e tente novamente.";return;}
 }else{ sub.innerText=`Próximos jogos - ${getBR(dia)}`; }
 lista.innerHTML=""; jogos.slice(0,10).forEach(j=>{
  const c=j.competitions[0];const ca=c.competitors[0];const fo=c.competitors[1];
- lista.innerHTML+=`<div class="card"><div class="liga"><span>${j.liga}</span><span class="tag">${c.status.type.shortDetail}</span></div><div class="times"><div class="time"><img src="${ca.team.logo}"><span>${ca.team.abbreviation}</span></div><div class="placar">${c.status.type.state=='pre'?'<span class="vs">VS</span>':`${ca.score}-${fo.score}`}</div><div class="time"><span>${fo.team.abbreviation}</span><img src="${fo.team.logo}"></div></div><div class="rodape">${c.status.type.detail}</div></div>`;
+ lista.innerHTML+=`<div class="card"><div class="liga"><span>${j.liga}</span><span class="tag">${c.status.type.shortDetail}</span></div><div class="times"><div class="time"><img src="${ca.team.logo}" alt="Escudo de ${ca.team.abbreviation}" loading="lazy"><span>${ca.team.abbreviation}</span></div><div class="placar">${c.status.type.state=='pre'?'<span class="vs">VS</span>':`${ca.score}-${fo.score}`}</div><div class="time"><span>${fo.team.abbreviation}</span><img src="${fo.team.logo}" alt="Escudo de ${fo.team.abbreviation}" loading="lazy"></div></div><div class="rodape">${c.status.type.detail}</div></div>`;
 });
 }
 document.addEventListener("DOMContentLoaded",carregar);
