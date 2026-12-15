@@ -23,11 +23,10 @@ Projeto de estudos e portfólio, desenvolvido para praticar desenvolvimento web 
 
 ```
 ├── README.md
-└── betsocer project/
+└── betscore-project/
     ├── main.html      # Página principal / dashboard de notícias
     ├── jogos.html     # Listagem de jogos em destaque
     ├── previsoes.html # Previsões e gerador de bilhetes
-    └── README.txt
 ```
 
 ## Como executar localmente
@@ -38,10 +37,10 @@ Como o projeto é composto por páginas HTML, basta clonar o repositório e abri
 git clone https://github.com/h3li0137/-betscore.git
 ```
 
-Depois, abra o arquivo `betsocer project/main.html` no seu navegador. Se preferir, sirva a pasta com um servidor local simples, por exemplo:
+Depois, abra o arquivo `betscore-project/main.html` no seu navegador. Se preferir, sirva a pasta com um servidor local simples, por exemplo:
 
 ```bash
-cd "-betscore/betsocer project"
+cd "-betscore/betscore-project"
 python -m http.server 8000
 ```
 
@@ -63,7 +62,7 @@ As páginas usam HTML semântico (`header`, `nav`, `main` e, onde aplicável, `a
 
 ## Próximos passos
 
-- Renomear a pasta `betsocer project` e o repositório para nomes sem espaços e mais descritivos
+- Renomear o repositório para um nome sem hífen inicial
 - Adicionar capturas de tela das páginas neste README
 - Separar CSS e JavaScript em arquivos próprios, reaproveitando o cabeçalho e o menu entre as páginas
 - Atualizar a temporada consultada na API-Football conforme o calendário das ligas
